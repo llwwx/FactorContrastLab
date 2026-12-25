@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "factors": 2,
+    "seeds": 1,
+    "complete_seeds": 1,
+    "missing_cells": 0
+  },
+  "details": {
+    "missing": [],
+    "per_seed": [
+      {
+        "seed": "s0",
+        "contrasts": [
+          {
+            "factors": [
+              "A"
+            ],
+            "effect": 4.0
+          },
+          {
+            "factors": [
+              "B"
+            ],
+            "effect": 5.0
+          },
+          {
+            "factors": [
+              "A",
+              "B"
+            ],
+            "effect": 4.0
+          }
+        ]
+      }
+    ],
+    "aggregate": [
+      {
+        "factors": [
+          "A"
+        ],
+        "mean_effect": 4.0
+      },
+      {
+        "factors": [
+          "B"
+        ],
+        "mean_effect": 5.0
+      },
+      {
+        "factors": [
+          "A",
+          "B"
+        ],
+        "mean_effect": 4.0
+      }
+    ]
+  }
+}
