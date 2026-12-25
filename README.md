@@ -1,37 +1,54 @@
-# FactorContrastLab
+<div align="center">
+
+<img src="assets/banner.svg" alt="FactorContrastLab · Compute paired factorial main and interaction contrasts without confounded controls." width="100%">
 
 **Compute paired factorial main and interaction contrasts without confounded controls.**
 
-![Actual fixture results](assets/demo.svg)
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
-[中文说明](README.zh-CN.md) · [Input examples](examples/) · [Tests](tests/) · [License](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/FactorContrastLab/actions/workflows/ci.yml)
 
-## Interactive local demo
+[Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
-Open [demo/index.html](demo/index.html) in a browser, edit the examples and analyze locally. Factor IDs in the browser demo must be ASCII.
+</div>
 
-![Actual browser demo](assets/browser.png)
+## Why FactorContrastLab?
 
-## Why
+- One seed misses a treatment.
+- A main effect is confounded.
+- An interaction is averaged over incomplete cells.
 
-Require every binary-factor combination for each declared seed, compute effect contrasts using sign-coded levels and equal weighting over other factors. Report missing cells per seed; compute no partial contrasts on incomplete seeds.
+<img src="assets/concept.svg" alt="Compare clean and flagged examples · missing_cells" width="100%">
 
 ## Quick start
 
-Python 3.11+, no runtime dependencies, GPU, API keys, or network calls.
+Open [demo/index.html](demo/index.html) locally in your browser. Select either fixture or edit the input.
+
+Run the script directly from the checkout with **Python 3.11+**. The runtime uses only the standard library.
 
 ```bash
+python factorcontrastlab.py examples/clean.json
 python -m pip install .
-factorcontrastlab examples/clean.json
-factorcontrastlab examples/flagged.json --json
+factorcontrastlab examples/clean.json --json
 ```
 
-Or run without installing: `python factorcontrastlab.py examples/clean.json`.
+The next command intentionally exits with code 1. Inspect the report to see why the example needs review.
 
-## Input contract
+```bash
+factorcontrastlab examples/flagged.json
+```
 
-factors list 2–8 unique names; seeds unique strings; records [{seed,levels:{factor:0/1},value}]. All 2^k combinations required for each seed; maximum 100000 cells; report main and pairwise interactions. See [clean](examples/clean.json) and [flagged](examples/flagged.json).
-The analysis API returns a JSON-serializable report with `schema_version`, `ok`, `summary`, and `details`.
+<img src="assets/demo.svg" alt="FactorContrastLab terminal output for both fixtures, exit codes 0 and 1" width="100%">
+
+## How it works
+
+Require every binary-factor combination for each declared seed, compute effect contrasts using sign-coded levels and equal weighting over other factors. Report missing cells per seed; compute no partial contrasts on incomplete seeds.
+
+## Integration
+
+### A single change that triggers review
+
+Modify the passing example in memory. The original file stays intact.
 
 ```python
 import json
@@ -39,46 +56,90 @@ from pathlib import Path
 from factorcontrastlab import analyze
 
 path = Path("examples/clean.json")
-result = analyze(json.loads(path.read_text(encoding="utf-8")), path.parent)
-print(result["summary"])
+payload = json.loads(path.read_text(encoding="utf-8"))
+assert analyze(payload, path.parent)["ok"]
+payload["seeds"] = ["s0", "s1"]
+report = analyze(payload, path.parent)
+assert not report["ok"]
+print(report["summary"])
 ```
 
-## Real outputs (synthetic inputs)
+Expected summary
 
-### Clean fixture
+```json
+{
+  "factors": 2,
+  "seeds": 2,
+  "complete_seeds": 1,
+  "missing_cells": 4
+}
+```
+
+### CI check
+
+After installation, use a passing fixture for the job and save the JSON for inspection. Replace the path with your input to enforce the same check.
+
+```bash
+factorcontrastlab examples/clean.json --json > report.json
+```
+
+## Input and output
+
+factors list 2–8 unique names; seeds unique strings; records [{seed,levels:{factor:0/1},value}]. All 2^k combinations required for each seed; maximum 100000 cells; report main and pairwise interactions.
+
+The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
+
+| Input field | clean | flagged |
+| --- | --- | --- |
+| `factors` | array (2) | array (2) |
+| `seeds` | array (1) | array (1) |
+| `records` | array (4) | array (3) |
+
+The report contains `schema_version`, a boolean `ok`, measures in `summary` and supporting evidence in `details`.
+
+| Summary field | clean | flagged |
+| --- | --- | --- |
+| `factors` | `2` | `2` |
+| `seeds` | `1` | `1` |
+| `complete_seeds` | `1` | `0` |
+| `missing_cells` | `0` | `1` |
+
+[clean.report.json](examples/clean.report.json) · [flagged.report.json](examples/flagged.report.json)
+
+## CLI reference
 
 ```text
-factors: 2
-seeds: 1
-complete_seeds: 1
-missing_cells: 0
-exit: 0
-```
-### Flagged fixture
-
-```text
-factors: 2
-seeds: 1
-complete_seeds: 0
-missing_cells: 1
-exit: 1
+factorcontrastlab [-h] [--version] [--json] input
 ```
 
+Use `--json` for structured output, `--version` for the installed version and `-h` for help.
 
-Exit codes: **0** means policy passed, **1** means valid input flagged a policy failure, **2** means invalid input.
-Use `--json` for automation; reports are also committed in `examples/`.
+| Exit | Meaning |
+| ---: | --- |
+| 0 | The input passed the configured check. |
+| 1 | A valid input needs review. Inspect `details`. |
+| 2 | Usage or input error. Read stderr before retrying. |
 
-## Limits
+## Scope and limits
 
 Descriptive contrast of measured values, not significance. Main effect is mean(high)-mean(low); pairwise interaction is mean difference-of-differences averaged over other factors.
 
 ## Development
 
+The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
+
 ```bash
-python -m unittest discover -s tests -v
-python -m pip install build
+python -m pip install build "ruff==0.17.8"
+ruff check .
+ruff format --check .
 python -m build
+python -m pip install dist/*.whl
+python -m unittest discover -s tests -v
+python tools/check_release.py
 ```
 
-The workflow tests Linux, Windows, and macOS after installing a built wheel. See [CONTRIBUTING](CONTRIBUTING.md).
-No remote services or physical devices are required. Licensed 0BSD.
+[Tests](tests/) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+## License
+
+[Zero-Clause BSD (0BSD)](LICENSE)
