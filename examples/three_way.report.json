@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "factors": 3,
+    "seeds": 1,
+    "complete_seeds": 1,
+    "missing_cells": 0
+  },
+  "details": {
+    "missing": [],
+    "per_seed": [
+      {
+        "seed": "s0",
+        "contrasts": [
+          {
+            "factors": [
+              "A"
+            ],
+            "effect": 0.0
+          },
+          {
+            "factors": [
+              "B"
+            ],
+            "effect": 0.0
+          },
+          {
+            "factors": [
+              "C"
+            ],
+            "effect": 0.0
+          },
+          {
+            "factors": [
+              "A",
+              "B"
+            ],
+            "effect": 0.0
+          },
+          {
+            "factors": [
+              "A",
+              "C"
+            ],
+            "effect": 0.0
+          },
+          {
+            "factors": [
+              "B",
+              "C"
+            ],
+            "effect": 0.0
+          },
+          {
+            "factors": [
+              "A",
+              "B",
+              "C"
+            ],
+            "effect": 4.0
+          }
+        ]
+      }
+    ],
+    "aggregate": [
+      {
+        "factors": [
+          "A"
+        ],
+        "mean_effect": 0.0
+      },
+      {
+        "factors": [
+          "B"
+        ],
+        "mean_effect": 0.0
+      },
+      {
+        "factors": [
+          "C"
+        ],
+        "mean_effect": 0.0
+      },
+      {
+        "factors": [
+          "A",
+          "B"
+        ],
+        "mean_effect": 0.0
+      },
+      {
+        "factors": [
+          "A",
+          "C"
+        ],
+        "mean_effect": 0.0
+      },
+      {
+        "factors": [
+          "B",
+          "C"
+        ],
+        "mean_effect": 0.0
+      },
+      {
+        "factors": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mean_effect": 4.0
+      }
+    ]
+  }
+}

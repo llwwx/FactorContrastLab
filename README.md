@@ -12,6 +12,24 @@
 
 </div>
 
+## One minute · A three-way effect hidden by every pair
+
+In a complete three-factor parity experiment, every main and pairwise effect is zero. Set `"max_order":3` to expose the joint contrast of 4. Try **Three-way interaction** in the [demo](demo/index.html).
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python factorcontrastlab.py examples/three_way.json --json
+```
+
+[Input](examples/three_way.json) · [Full report](examples/three_way.report.json) · Exit `0` · `details.aggregate[6]`
+
+```json
+{"factors": ["A", "B", "C"], "mean_effect": 4.0}
+```
+
+Choose an integer from 1 through the factor count, default 2. Repeated means and differences average over unselected factors and contrast high minus low on selected factors. A k-way contrast is a k-fold difference, so its scale depends on order. Incomplete seeds still block cross-seed averages. These are descriptive estimates without significance tests.
+
 ## Why FactorContrastLab?
 
 - One seed misses a treatment.
@@ -87,7 +105,7 @@ factorcontrastlab examples/clean.json --json > report.json
 
 ## Input and output
 
-factors list 2–8 unique names; seeds unique strings; records [{seed,levels:{factor:0/1},value}]. All 2^k combinations required for each seed; maximum 100000 cells; report main and pairwise interactions.
+factors list 2–8 unique names; seeds unique strings; records [{seed,levels:{factor:0/1},value}]. All 2^k combinations required for each seed; maximum 100000 cells; report main and pairwise interactions by default.
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 

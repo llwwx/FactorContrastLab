@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Compute paired factorial main and interaction contrasts without confounded controls."""
 
 from __future__ import annotations
 
@@ -51,8 +51,29 @@ PROJECT = "FactorContrastLab"
 TAGLINE = "Compute paired factorial main and interaction contrasts without confounded controls."
 
 
+def _contrasts(factors, cells, max_order):
+    """Apply pairwise means and half-differences, one binary factor at a time."""
+    from itertools import combinations
+
+    n = len(factors)
+    values = [cells[key] for key in sorted(cells)]
+    for axis in range(n):
+        stride = 1 << axis
+        for base in range(0, len(values), 2 * stride):
+            for low in range(base, base + stride):
+                high = low + stride
+                a, b = values[low] / 2, values[high] / 2
+                values[low], values[high] = a + b, b - a
+    for width in range(1, max_order + 1):
+        for indices in combinations(range(n), width):
+            mask = sum(1 << (n - 1 - i) for i in indices)
+            # Each requested contrast uses a difference rather than a half-difference.
+            effect = num(values[mask] * (2**width))
+            yield {"factors": [factors[i] for i in indices], "effect": effect}
+
+
 def analyze(data, base_dir):
-    from itertools import combinations, product
+    from itertools import product
 
     f = data["factors"]
     seeds = data["seeds"]
@@ -72,6 +93,7 @@ def analyze(data, base_dir):
         or len(seeds) * 2 ** len(f) > 100000
     ):
         raise ValueError("invalid design")
+    max_order = integer(data.get("max_order", 2), 1, len(f))
     cells = {s: {} for s in seeds}
     universe = set(product((0, 1), repeat=len(f)))
     for r in rows(data, "records"):
@@ -99,13 +121,7 @@ def analyze(data, base_dir):
                 {"seed": s, "missing": [dict(zip(f, x, strict=True)) for x in missing]}
             )
             continue
-        out = []
-        for width in (1, 2):
-            for ix in combinations(range(len(f)), width):
-                score = sum(
-                    v * math.prod(1 if k[i] else -1 for i in ix) for k, v in sorted(c.items())
-                ) / (2 ** (len(f) - width))
-                out.append({"factors": [f[i] for i in ix], "effect": score})
+        out = list(_contrasts(f, c, max_order))
         effects.append({"seed": s, "contrasts": out})
     avg = []
     if effects and not incomplete:
@@ -113,7 +129,9 @@ def analyze(data, base_dir):
             avg.append(
                 {
                     "factors": r["factors"],
-                    "mean_effect": sum(e["contrasts"][j]["effect"] for e in effects) / len(effects),
+                    "mean_effect": math.fsum(
+                        e["contrasts"][j]["effect"] / len(effects) for e in effects
+                    ),
                 }
             )
     return report(
@@ -144,7 +162,7 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

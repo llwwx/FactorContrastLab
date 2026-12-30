@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="FactorContrastLab · 按种子完整析因消融设计与主效应、二阶交互效应计算" width="100%">
+<img src="assets/banner.zh-CN.svg" alt="FactorContrastLab · 按种子检查完整析因设计，计算主效应和多阶交互效应" width="100%">
 
-**按种子完整析因消融设计与主效应、二阶交互效应计算**
+**按种子检查完整析因设计，计算主效应和多阶交互效应**
 
 <img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
@@ -11,6 +11,24 @@
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+## 一分钟上手 · 两两交互为零，三者联合仍有作用
+
+在三因素奇偶实验中，所有主效应与两两交互均为零。设置 `"max_order":3` 可看到三阶对比为 4。打开[演示](demo/index.html) 点击 **Three-way interaction** 即可复现。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python factorcontrastlab.py examples/three_way.json --json
+```
+
+[完整输入](examples/three_way.json) · [完整报告](examples/three_way.report.json) · 退出码 `0` · `details.aggregate[6]`
+
+```json
+{"factors": ["A", "B", "C"], "mean_effect": 4.0}
+```
+
+取 1 至因素数的整数，默认 2。对未选因素取平均，对选中因素做高水平减低水平，逐维组合。k 阶对比是 k 重差分，量级会随阶数变化。任一种子缺少单元格时仍不输出跨种子均值。结果是描述性估计，不包含显著性检验。
 
 ## 为什么用 FactorContrastLab
 
