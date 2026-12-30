@@ -62,7 +62,7 @@ factorcontrastlab examples/flagged.json
 
 ## 工作原理
 
-factors 含 2 到 8 个不同因素，seeds 为唯一标识列表。records 每行给出 seed、二值 levels 和 value。每个种子必须覆盖全部组合，总数不超过 100000。
+对每个种子核对所有二值因素组合。主效应为水平 1 的均值减去水平 0 的均值。二阶交互为另一因素在高、低水平下该主效应之差，其他因素的各组合等权平均。
 
 ## 集成示例
 
@@ -105,7 +105,7 @@ factorcontrastlab examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`factors` 列出 2 至 8 个不同名称，`seeds` 列出至少一个不重复的字符串。`records` 每项提供已声明的 `seed`、将全部因素映射到整数 0 或 1 的 `levels`，以及有限数值 `value`。种子数乘以 2 的因素数次方不得超过 100,000 个单元。重复单元属于输入错误。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -142,7 +142,7 @@ factorcontrastlab [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-只计算已观测设计的对比，因果解释取决于实验设计。
+不完整种子会列出缺失单元，不计算部分对比。完整种子仍保留各自的结果，只有全部种子完整时才会给出跨种子均值。对比结果仅作描述，因果解释取决于实验设计。
 
 ## 开发验证
 

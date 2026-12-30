@@ -62,7 +62,7 @@ factorcontrastlab examples/flagged.json
 
 ## How it works
 
-Require every binary-factor combination for each declared seed, compute effect contrasts using sign-coded levels and equal weighting over other factors. Report missing cells per seed; compute no partial contrasts on incomplete seeds.
+Check each seed against every binary factor combination. A main effect is the mean at level 1 minus the mean at level 0. A pairwise interaction is the difference between those effects at the other factor’s high and low levels, averaging equally over all remaining factors.
 
 ## Integration
 
@@ -105,7 +105,7 @@ factorcontrastlab examples/clean.json --json > report.json
 
 ## Input and output
 
-factors list 2–8 unique names; seeds unique strings; records [{seed,levels:{factor:0/1},value}]. All 2^k combinations required for each seed; maximum 100000 cells; report main and pairwise interactions by default.
+List 2–8 distinct names in `factors` and one or more unique strings in `seeds`. Each entry in `records` supplies a declared `seed`, `levels` mapping every factor to integer 0 or 1, and a finite numeric `value`. The design size, seed count times 2 raised to the factor count, cannot exceed 100,000 cells. Duplicate cells are invalid.
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 
@@ -142,7 +142,7 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Descriptive contrast of measured values, not significance. Main effect is mean(high)-mean(low); pairwise interaction is mean difference-of-differences averaged over other factors.
+Incomplete seeds list missing cells and produce no partial contrasts. Complete seeds keep their individual results, but a cross-seed mean requires every seed to be complete. The contrasts are descriptive. Causal interpretation depends on the experimental design.
 
 ## Development
 
