@@ -1,16 +1,18 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="FactorContrastLab · 按种子检查完整析因设计，计算主效应和多阶交互效应" width="100%">
+<img src="assets/banner.zh-CN.svg" alt="FactorContrastLab · 改变 C 后，A 和 B 的二乘二取值图样反转" width="100%">
 
-**按种子检查完整析因设计，计算主效应和多阶交互效应**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+**分析二水平析因试验的主效应与高阶交互，汇总前先列出各随机种子缺失的处理组合。**
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/FactorContrastLab/actions/workflows/ci.yml)
 
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+两两交互都为零时，还可能遗漏什么？[将最高阶数从二调至三](demo/index.html)，查看新出现的交互，并检查各随机种子的组合是否齐全。
+
+[查看英文桌面截图](assets/browser.png)
 
 ## 一分钟上手 · 两两交互为零，三者联合仍有作用
 
@@ -30,13 +32,17 @@ python factorcontrastlab.py examples/three_way.json --json
 
 取 1 至因素数的整数，默认 2。对未选因素取平均，对选中因素做高水平减低水平，逐维组合。k 阶对比是 k 重差分，量级会随阶数变化。任一种子缺少单元格时仍不输出跨种子均值。结果是描述性估计，不包含显著性检验。
 
+<img src="assets/demo.zh-CN.svg" alt="three_way.json 的终端结果及退出码 0" width="100%">
+
 ## 为什么用 FactorContrastLab
 
 - 某个种子缺少处理组合。
 - 主效应被混杂。
 - 交互效应在不完整的单元格上求平均。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · missing_cells" width="100%">
+<img src="assets/concept.zh-CN.svg" alt="改变 C 后，A 和 B 的二乘二取值图样反转" width="100%">
+
+行对应 A，列对应 B。C = 0 时 A × B 对比为 −2，C = 1 时为 +2，三阶差分为 **2 − (−2) = 4**。
 
 ## 快速开始
 
@@ -57,8 +63,6 @@ factorcontrastlab examples/clean.json --json
 ```bash
 factorcontrastlab examples/flagged.json
 ```
-
-<img src="assets/demo.zh-CN.svg" alt="FactorContrastLab 两组示例的终端输出及退出码 0 和 1" width="100%">
 
 ## 工作原理
 
@@ -145,6 +149,8 @@ factorcontrastlab [-h] [--version] [--json] input
 不完整种子会列出缺失单元，不计算部分对比。完整种子仍保留各自的结果，只有全部种子完整时才会给出跨种子均值。对比结果仅作描述，因果解释取决于实验设计。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 

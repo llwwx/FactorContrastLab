@@ -1,16 +1,18 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="FactorContrastLab · Compute paired factorial main and interaction contrasts without confounded controls." width="100%">
+<img src="assets/banner.svg" alt="FactorContrastLab · Changing C reverses the two-by-two pattern of A and B" width="100%">
 
-**Compute paired factorial main and interaction contrasts without confounded controls.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+**Explore main effects and higher-order interactions in binary factorial experiments, with incomplete seed grids reported before pooling.**
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/FactorContrastLab/actions/workflows/ci.yml)
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+What if every pairwise comparison is zero? [Set the maximum order to two, then three](demo/index.html) to see which interaction appears and check that every seed has a complete grid.
+
+[Open the desktop preview](assets/browser.png)
 
 ## One minute · A three-way effect hidden by every pair
 
@@ -30,13 +32,17 @@ python factorcontrastlab.py examples/three_way.json --json
 
 Choose an integer from 1 through the factor count, default 2. Repeated means and differences average over unselected factors and contrast high minus low on selected factors. A k-way contrast is a k-fold difference, so its scale depends on order. Incomplete seeds still block cross-seed averages. These are descriptive estimates without significance tests.
 
+<img src="assets/demo.svg" alt="three_way.json · FactorContrastLab terminal output and exit 0" width="100%">
+
 ## Why FactorContrastLab?
 
 - One seed misses a treatment.
 - A main effect is confounded.
 - An interaction is averaged over incomplete cells.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · missing_cells" width="100%">
+<img src="assets/concept.svg" alt="Changing C reverses the two-by-two pattern of A and B" width="100%">
+
+Rows encode A, columns encode B. At C = 0 the A × B contrast is −2, and at C = 1 it is +2. The three-way difference is **2 − (−2) = 4**.
 
 ## Quick start
 
@@ -57,8 +63,6 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 ```bash
 factorcontrastlab examples/flagged.json
 ```
-
-<img src="assets/demo.svg" alt="FactorContrastLab terminal output for both fixtures, exit codes 0 and 1" width="100%">
 
 ## How it works
 
@@ -145,6 +149,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 Incomplete seeds list missing cells and produce no partial contrasts. Complete seeds keep their individual results, but a cross-seed mean requires every seed to be complete. The contrasts are descriptive. Causal interpretation depends on the experimental design.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 

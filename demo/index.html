@@ -1,5 +1,120 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Factor Contrast Lab</title><style>
-:root{font-family:Inter,system-ui,sans-serif;background:#0f1626;color:#eaf1fb;color-scheme:dark}*{box-sizing:border-box}body{margin:0}main{max-width:1200px;margin:auto;padding:32px 24px 50px}.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:11px;color:#87a8cb}h1{font-size:clamp(30px,4vw,49px);margin:8px 0;letter-spacing:-.04em}header p{color:#afbed0;max-width:720px}section.layout{display:grid;grid-template-columns:400px 1fr;gap:18px;margin-top:28px}.panel{border:1px solid #34465f;border-radius:16px;padding:20px;background:#1a273b;box-shadow:0 8px 28px #080c173c}h2{margin:0 0 12px;font-size:18px}textarea{width:100%;min-height:345px;border-radius:9px;padding:12px;font:13px/1.5 ui-monospace,monospace;background:#0d1728;color:#e2edf9;border:1px solid #415672;resize:vertical;white-space:pre}button{background:#6ddbc9;color:#0c2230;font-weight:700;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;font-size:14px}button.secondary{background:#2c3d55;color:#ecf5ff}button:focus-visible,textarea:focus-visible{outline:2px solid #bfe9ff;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pill{display:inline-block;padding:6px 12px;border-radius:99px;background:#153e39;color:#83ead4;font-size:12px;font-weight:bold}.warn{background:#522d27;color:#ffbb9f}.cards{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}.card{background:#0f1b2d;border:1px solid #30445d;border-radius:10px;padding:12px;min-width:120px;flex:1}.card small{display:block;color:#9cb0c8;font-size:11px;text-transform:uppercase}.card b{font:clamp(16px,1.55vw,22px) ui-monospace,monospace;display:block;margin:6px 0 0}.chart{background:#0e192b;border-radius:12px;padding:12px}.chart svg{width:100%;height:auto;display:block}.out{display:block;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font:12px/1.5 ui-monospace,monospace;color:#bccde0}footer{margin-top:20px;color:#9bb0c8;font-size:12px}@media(max-width:850px){section.layout{grid-template-columns:1fr}.panel{padding:16px}}</style><main><header><div class="eyebrow">Open source • offline scientific reproducibility</div><h1>Factor Contrast Lab</h1><p>Check paired factorial ablation completeness and compute interpretable main and pairwise interaction effects.</p></header><section class="layout"><div class="panel"><h2>Input JSON</h2><label for="input" class="eyebrow">Edit locally</label><textarea id="input" spellcheck="false"></textarea><div class="actions"><button id="run">Analyze</button><button id="clean" class="secondary">Clean fixture</button><button id="flagged" class="secondary">Flagged fixture</button><button id="download" class="secondary" disabled>Download JSON</button><button id="three_way" class="secondary">Three-way interaction</button></div></div><div class="panel"><h2>Results <span id="status" class="pill" role="status">Ready</span></h2><div class="cards" id="metrics"></div><div id="chart" class="chart"></div><details><summary>Diagnostic JSON</summary><pre class="out" id="output"></pre></details></div></section><footer>Runs entirely in your browser. Synthetic fixtures mirror the Python package. No telemetry, APIs or external packages.</footer></main><script>const fixtures={"clean": {"factors": ["A", "B"], "seeds": ["s0"], "records": [{"seed": "s0", "levels": {"A": 0, "B": 0}, "value": 1}, {"seed": "s0", "levels": {"A": 0, "B": 1}, "value": 4}, {"seed": "s0", "levels": {"A": 1, "B": 0}, "value": 3}, {"seed": "s0", "levels": {"A": 1, "B": 1}, "value": 10}]}, "flagged": {"factors": ["A", "B"], "seeds": ["s0"], "records": [{"seed": "s0", "levels": {"A": 0, "B": 0}, "value": 1}, {"seed": "s0", "levels": {"A": 1, "B": 0}, "value": 3}, {"seed": "s0", "levels": {"A": 0, "B": 1}, "value": 4}]}};
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FactorContrastLab</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif; background:var(--page); color:var(--ink); }
+h1,h2,h3,p,pre { margin:0 }
+main,section,aside,article,div,form,header,footer { min-width:0 }
+h1,h2,h3,code,p,td,th,b,span,summary { overflow-wrap:anywhere }
+button,input,select,textarea { font:inherit; max-width:100%; color:inherit; accent-color:var(--focus) }
+button,summary,select { cursor:pointer }
+button { border:1px solid var(--line); background:none; font-size:.9rem; font-weight:650; padding:.68em 1em; line-height:1.35; border-radius:var(--radius); min-height:40px; }
+button:hover:not(:disabled) { box-shadow:inset 0 0 0 1px currentColor }
+button:disabled { cursor:not-allowed; opacity:.52 }
+button[aria-pressed="true"],#run { color:var(--on); background:var(--focus); border-color:var(--focus) }
+:focus-visible { outline:3px solid var(--focus); outline-offset:3px }
+textarea,code,pre,.mono { font-family:Consolas,Menlo,monospace; font-variant-numeric:tabular-nums }
+textarea { display:block; width:100%; resize:vertical; font-size:14px; line-height:1.53; background:var(--editor); color:var(--code); padding:16px; border:1px solid var(--line); border-radius:var(--radius); min-height:132px; height:310px; tab-size:2 }
+details { margin-top:20px; border-top:1px solid var(--line); padding-top:12px }
+summary { font-size:14px; font-weight:600 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:360px; overflow:auto; font-size:13px; margin-top:12px }
+.presets,.actions,.tools,.row { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.row { justify-content:space-between }
+.actions { margin-top:12px }
+.actions button { flex:1 }
+#status { color:var(--focus); font:700 13px/1.6 Consolas,monospace; letter-spacing:.08em }
+#status[data-state="warn"] { color:var(--warn) }
+#chart { overflow-wrap:anywhere }
+#chart[data-state="empty"] { padding:27px 0; color:var(--warn) }
+#chart svg { width:100%; height:auto; display:block }
+#chart text { font-family:Consolas,"Microsoft YaHei",monospace }
+#metrics { font-variant-numeric:tabular-nums }
+#metrics small { display:block; color:var(--muted); font-size:13px; line-height:1.35 }
+#metrics strong { display:block; font-weight:650; overflow-wrap:anywhere }
+.hint { font-size:13px; color:var(--muted) }
+@media(max-width:580px){textarea{height:210px;font-size:16px}button{min-height:44px}}
+:root { --page:#faf8fc; --ink:#281944; --line:#d9cee4; --muted:#675c78; --focus:#54279f; --on:#fff; --warn:#a13c14; --editor:#fffeff; --code:#2f2041; --radius:9px }
+main { max-width:1560px; margin:auto; padding:0 4vw 44px }
+header { padding:22px 0; border-bottom:1px solid var(--line) }
+h1 { display:flex; align-items:center; font-size:clamp(22px,2.3vw,31px); letter-spacing:-.05em }
+h1 i { flex-shrink:0; width:30px; height:30px; margin-right:12px; background:conic-gradient(#f5a668 0 25%,#54279f 25% 50%,#f5a668 50% 75%,#54279f 75%); border-radius:7px }
+h2 { font-size:1.38rem; font-weight:625; letter-spacing:-.03em }
+header button { border-radius:30px }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(316px,.44fr); gap:3.3vw; padding-top:26px }
+#metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; flex:auto }
+#metrics strong { font:600 1.7rem/1.35 Consolas,monospace }
+#status { padding:5px 12px; border-radius:20px; background:#ece6fa }
+#status[data-state=warn] { background:#ffddc5 }
+#chart { min-height:250px; margin-top:16px; border-top:2px solid var(--ink); padding:14px 0 }
+#chart .row { margin-bottom:16px }
+#chart select { display:block; width:100%; font-size:15px; font-weight:550; color:var(--ink); min-height:38px; border:1px solid var(--line); border-radius:7px; background:#fff; padding:.35em }
+.options { display:grid; grid-template-columns:1fr 1.5fr 1.6fr; gap:12px; margin-bottom:20px }
+label { font-size:13px; color:var(--muted); min-width:0 }
+#chart label select { margin-top:5px }
+#hide { background:#ede6fb; color:var(--focus); border:none }
+#hide[aria-pressed=true] { background:var(--focus); color:white }
+.effects { max-height:490px; overflow:auto; margin-top:10px }
+.effect { display:grid; grid-template-columns:1.2fr 3fr 1fr; gap:18px; min-height:42px; align-items:center; border-bottom:1px solid var(--line); font-size:15px; font-weight:600 }
+.effect b { text-align:right; font-size:16px; font-family:Consolas,monospace }
+.track { position:relative; height:17px; background:#eee9f4; border-radius:4px }
+.track::after { position:absolute; content:""; width:1.5px; height:27px; left:50%; top:-5px; background:#847490 }
+.track i { position:absolute; top:0; height:100%; border-radius:3px; background:var(--focus) }
+.track .negative { background:#dc6728 }
+.track .zero { width:6px; height:6px; left:calc(50% - 2px); top:5px; background:#423159; z-index:1 }
+#limits { font-weight:500; font-size:13px; color:var(--muted); min-height:24px }
+#limits small { font-size:13px; display:flex; justify-content:space-between; gap:5px; flex-wrap:wrap }
+#limits b { font-size:13px }
+#notice { padding:12px 16px; background:#ffe5d0; border-left:4px solid var(--warn); margin-bottom:15px }
+#notice ul { margin:7px 0 0; padding-left:18px }
+#chart .hint { margin-top:13px }
+aside { align-self:start; background:#eee7f8; padding:20px; border-radius:18px }
+aside .row { margin-bottom:8px }
+textarea { margin:6px 0; height:375px }
+#keyHelp { margin-top:12px }
+@media(max-width:985px){.workspace{grid-template-columns:1fr}#metrics{gap:8px}textarea{height:272px}}
+@media(max-width:610px){header{gap:14px}.presets{order:3;width:100%}.presets button{font-size:13px;padding:.5em .85em}h1 i{width:24px;height:24px;margin-right:7px}.options{grid-template-columns:1fr 1fr}.options label:last-child{grid-column:1/-1}.effect{gap:8px;grid-template-columns:1.5fr 2fr 1fr;font-size:14px}#metrics{grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 220px}#metrics strong{font-size:22px}#limits small{font-size:12px}aside{padding:14px}#chart select{font-size:16px}.track::after{height:23px;top:-3px}}
+@media(min-width:986px) and (max-height:690px){ textarea{height:290px}.effect{min-height:39px} }
+</style>
+</head>
+<body>
+<main>
+<header class="row">
+<h1><i aria-hidden="true"></i>FactorContrastLab</h1>
+<nav class="presets" aria-label="Examples">
+<button id="three_way"><span data-zh="三阶交互">Three-way interaction</span></button>
+<button id="clean"><span data-zh="通过样例">Clean fixture</span></button>
+<button id="flagged"><span data-zh="复核样例">Flagged fixture</span></button>
+</nav>
+<button id="language" aria-label="Switch language / 切换语言">简体中文</button>
+</header>
+<div class="workspace">
+<section>
+<div class="row">
+<div id="metrics"></div>
+<span id="status" role="status" aria-live="polite"></span>
+</div>
+<div id="chart"></div>
+<details><summary><span data-zh="诊断 JSON">Diagnostic JSON</span></summary><pre id="output" tabindex="0"></pre></details>
+</section>
+<aside>
+<div class="row"><h2 data-zh="试验数据">Design</h2><button id="download" disabled><span data-zh="下载 JSON">Download JSON</span></button></div>
+<label for="input"><span data-zh="输入 JSON">Input JSON</span></label>
+<textarea id="input" autocapitalize="off" spellcheck="false" aria-describedby="keyHelp"></textarea>
+<div class="actions">
+<button id="run"><span data-zh="分析">Analyze</span></button>
+<button id="format"><span data-zh="整理格式">Format JSON</span></button>
+</div>
+<p id="keyHelp" class="hint"><span data-zh="Ctrl 或 ⌘ + Enter 运行。编辑后清空旧报告。">Run with Ctrl or ⌘ + Enter. Edits clear old reports.</span></p>
+</aside>
+</div>
+</main>
+
+<script>
+const fixtures={"clean": {"factors": ["A", "B"], "seeds": ["s0"], "records": [{"seed": "s0", "levels": {"A": 0, "B": 0}, "value": 1}, {"seed": "s0", "levels": {"A": 0, "B": 1}, "value": 4}, {"seed": "s0", "levels": {"A": 1, "B": 0}, "value": 3}, {"seed": "s0", "levels": {"A": 1, "B": 1}, "value": 10}]}, "flagged": {"factors": ["A", "B"], "seeds": ["s0"], "records": [{"seed": "s0", "levels": {"A": 0, "B": 0}, "value": 1}, {"seed": "s0", "levels": {"A": 1, "B": 0}, "value": 3}, {"seed": "s0", "levels": {"A": 0, "B": 1}, "value": 4}]}};
 const finite=x=>typeof x==="number"&&Number.isFinite(x);
 const valid=x=>Array.isArray(x)&&x.every(k=>typeof k==="string"&&/^[\x20-\x7e]+$/.test(k))&&new Set(x).size===x.length;
 function analyze(d){
@@ -37,36 +152,196 @@ function analyze(d){
  return {schema_version:1,ok:!missing.length,summary:{factors:f.length,seeds:seeds.length,complete_seeds:effects.length,missing_cells:missing.reduce((a,b)=>a+b.missing.length,0)},details:{missing,per_seed:effects,aggregate}};
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function plot(r){const rows=r.details.aggregate.slice(0,16);if(!r.ok)return '<div style="padding:20px"><h2>Incomplete factorial design</h2><p>Some seed-specific controls are missing. Aggregate contrasts are withheld. See the JSON report for exact missing factor combinations.</p></div>';const max=Math.max(1e-12,...rows.map(v=>Math.abs(v.mean_effect)));let body="";
- rows.forEach((v,i)=>{const y=22+i*36,w=160*Math.abs(v.mean_effect)/max,x=v.mean_effect<0?325-w:325;body+='<text x="10" y="'+(y+18)+'" fill="#d4e0ef" font-size="13">'+esc(v.factors.join(" × ").slice(0,21))+'</text><rect x="'+x+'" y="'+y+'" width="'+w+'" height="24" rx="3" fill="'+(v.mean_effect<0?"#f2bb80":"#70d7c6")+'"/><text x="560" y="'+(y+18)+'" text-anchor="end" fill="#d4e0ef" font-size="14">'+Number(v.mean_effect.toPrecision(5))+'</text>';});
- body+='<path d="M325 12V'+(rows.length*36+15)+'" stroke="#9bacbf" stroke-dasharray="4 3"/>';return '<svg viewBox="0 0 610 '+(rows.length*36+35)+'" aria-label="Factorial contrast effects">'+body+'</svg><small>Descriptive factorial contrasts • first 16.</small>';}
-
-window.analyze=analyze;
-const field=document.getElementById("input"),status=document.getElementById("status"),metrics=document.getElementById("metrics"),chart=document.getElementById("chart"),output=document.getElementById("output");
-const download=document.getElementById("download");
-function invalidate(){
-    download.disabled=true;
-    status.textContent="EDITED · ANALYZE";
-    status.className="pill warn";
-    metrics.replaceChildren();
-    chart.textContent="";
-    output.textContent="";
-}
-field.addEventListener("input", invalidate);
-download.onclick=()=>{
-    if(download.disabled || !output.textContent) return;
-    const url=URL.createObjectURL(new Blob([output.textContent+"\n"],{type:"application/json"}));
-    const link=document.createElement("a");
-    link.href=url;
-    link.download="factorcontrastlab.json";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-function run(){invalidate();try{const r=analyze(JSON.parse(field.value));status.textContent=r.ok?"PASS":"REVIEW";status.className=r.ok?"pill":"pill warn";metrics.replaceChildren();for(const [k,v] of Object.entries(r.summary)){const card=document.createElement("div");card.className="card";const label=document.createElement("small");label.textContent=k.replaceAll("_"," ");const val=document.createElement("b");val.textContent=typeof v==="number"?Number(v.toPrecision(5)):v;if(v===null)val.textContent="—";card.append(label,val);metrics.append(card);}chart.innerHTML=plot(r);output.textContent=JSON.stringify(r,null,2);download.disabled=false;}catch(e){status.className="pill warn";status.textContent="INVALID INPUT";metrics.replaceChildren();chart.textContent=e.message;output.textContent="";}}
-function load(k){field.value=JSON.stringify(fixtures[k],null,2);run();}
 fixtures.three_way={"factors": ["A", "B", "C"], "seeds": ["s0"], "max_order": 3, "records": [{"seed": "s0", "levels": {"A": 0, "B": 0, "C": 0}, "value": 0}, {"seed": "s0", "levels": {"A": 0, "B": 0, "C": 1}, "value": 1}, {"seed": "s0", "levels": {"A": 0, "B": 1, "C": 0}, "value": 1}, {"seed": "s0", "levels": {"A": 0, "B": 1, "C": 1}, "value": 0}, {"seed": "s0", "levels": {"A": 1, "B": 0, "C": 0}, "value": 1}, {"seed": "s0", "levels": {"A": 1, "B": 0, "C": 1}, "value": 0}, {"seed": "s0", "levels": {"A": 1, "B": 1, "C": 0}, "value": 0}, {"seed": "s0", "levels": {"A": 1, "B": 1, "C": 1}, "value": 1}]};
-document.getElementById("three_way").onclick=()=>load("three_way");
-document.getElementById("run").onclick=run;document.getElementById("clean").onclick=()=>load("clean");document.getElementById("flagged").onclick=()=>load("flagged");load("clean");
-</script></html>
+window.analyze = analyze;
+
+const byId = id => document.getElementById(id);
+const field = byId("input"), state = byId("status"), metrics = byId("metrics");
+const chart = byId("chart"), output = byId("output"), download = byId("download");
+let last = null, model = null, zh = false;
+const tr = (en,cn) => zh ? cn : en;
+const number = value => typeof value === "number" && !Number.isInteger(value) ? Number(value.toPrecision(6)) : value;
+function metric(label, value) {
+  const cell = document.createElement("div");
+  const key = document.createElement("small");
+  const stat = document.createElement("strong");
+  key.textContent = label;
+  stat.textContent = number(value);
+  cell.append(key, stat);
+  metrics.append(cell);
+}
+function invalidate(message, error = "") {
+  last = null;
+  download.disabled = true;
+  state.textContent = message;
+  state.dataset.state = "warn";
+  metrics.replaceChildren();
+  chart.dataset.state = "empty";
+  chart.textContent = error || tr("Run Analyze to refresh the preview.","点击分析以刷新预览。");
+  output.textContent = "";
+}
+function draw() {
+  metrics.replaceChildren();
+  chart.replaceChildren();
+  chart.dataset.state = "ready";
+  render(last, model);
+}
+function run() {
+  try {
+    model = JSON.parse(field.value);
+    last = analyze(model);
+    state.textContent = last.ok ? "PASS" : "REVIEW";
+    state.dataset.state = last.ok ? "ok" : "warn";
+    draw();
+    output.textContent = JSON.stringify(last, null, 2);
+    download.disabled = false;
+  } catch (error) {
+    invalidate("INVALID INPUT", error.message);
+  }
+}
+const presets = Object.keys(fixtures);
+function activate(key) {
+  for (const id of presets) byId(id).setAttribute("aria-pressed", String(id === key));
+}
+function applyInput(input, key = "") {
+  activate(key);
+  field.value = JSON.stringify(input, null, 2);
+  run();
+}
+for (const id of presets) byId(id).onclick = () => applyInput(fixtures[id], id);
+field.oninput = () => { activate(""); invalidate("EDITED · ANALYZE"); };
+field.onkeydown = event => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    run();
+  }
+};
+byId("run").onclick = run;
+byId("format").onclick = () => {
+  try { field.value = JSON.stringify(JSON.parse(field.value), null, 2); }
+  catch (error) { invalidate("INVALID INPUT", error.message); }
+};
+byId("language").onclick = () => {
+  zh = !zh;
+  document.documentElement.lang = tr("en","zh-CN");
+  byId("language").textContent = tr("简体中文","English");
+  for (const element of document.querySelectorAll("[data-zh]")) {
+    if (!element.dataset.en) element.dataset.en = element.textContent;
+    element.textContent = tr(element.dataset.en, element.dataset.zh);
+  }
+  if (last) draw();
+  else if (state.textContent === "EDITED · ANALYZE") invalidate("EDITED · ANALYZE");
+};
+download.onclick = () => {
+  if (!last) return;
+  const url = URL.createObjectURL(new Blob([output.textContent + "\n"], {type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "factorcontrastlab.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+let hideZeros = false, rankBySize = true, seed = null;
+function render(report, data) {
+  const summary = report.summary;
+  metric(tr("Factors","因素"), summary.factors);
+  metric(tr("Seeds","种子"), summary.seeds);
+  metric(tr("Complete seeds","完整种子"), summary.complete_seeds);
+  metric(tr("Missing cells","缺失单元"), summary.missing_cells);
+  const order = data.max_order ?? 2;
+  const {aggregate, per_seed, missing} = report.details;
+  if (!per_seed.some(item => item.seed === seed)) seed = null;
+  let selected = per_seed.find(item => item.seed === seed);
+  const source = selected ? selected.contrasts : aggregate;
+  let rows = source.map(item => ({label:item.factors.join(" × "), value:item.effect ?? item.mean_effect}));
+  if (rankBySize) rows.sort((a,b) => Math.abs(b.value) - Math.abs(a.value));
+  const peak = Math.max(0,...rows.map(row => Math.abs(row.value)));
+  const fullCount = rows.length;
+  if (hideZeros) rows = rows.filter(row => row.value !== 0);
+  chart.innerHTML = `<div class="row">
+    <h2>${tr("Signed contrasts","有符号对比")}</h2>
+    <button id="hide" aria-pressed="${hideZeros}">${tr("Hide zero effects","隐藏零效应")}</button>
+  </div>
+  <div class="options">
+    <label>${tr("Max order","最高阶数")}<select id="order"></select></label>
+    <label>${tr("View","查看范围")}<select id="source"></select></label>
+    <label>${tr("Sort by","排序依据")}<select id="sort">
+      <option value="size">${tr("Absolute effect","效应绝对值")}</option>
+      <option value="order">${tr("Interaction order","交互阶数")}</option>
+    </select></label>
+  </div>`;
+  const maxOrder = byId("order");
+  data.factors.forEach((_,i) => maxOrder.add(new Option(i+1,i+1,false,order===i+1)));
+  maxOrder.onchange = () => {
+    applyInput({...data,max_order:Number(maxOrder.value)});
+    byId("order")?.focus();
+  };
+  byId("source").add(new Option(tr("All seeds · mean","所有种子均值"),"",false,!selected));
+  per_seed.forEach(item => byId("source").add(new Option(item.seed,item.seed,false,item.seed===seed)));
+  byId("source").onchange = event => {
+    seed = event.target.value || null;
+    draw();
+    byId("source").focus();
+  };
+  byId("sort").value = rankBySize ? "size" : "order";
+  byId("sort").onchange = event => {
+    rankBySize = event.target.value === "size";
+    draw();
+    byId("sort").focus();
+  };
+  byId("hide").onclick = () => {
+    hideZeros = !hideZeros;
+    draw();
+    byId("hide").focus();
+  };
+  if (missing.length) {
+    const notice = document.createElement("div");
+    notice.id = "notice";
+    const unavailable = tr("No pooled result. Complete every seed first.","所有种子齐全后才能汇总。");
+    notice.innerHTML = `<strong>${unavailable}</strong><ul></ul>`;
+    let count = 0;
+    for (const group of missing) {
+      for (const cell of group.missing) {
+        const item = document.createElement("li");
+        item.textContent = group.seed + " · " + data.factors.map(key => key + "=" + cell[key]).join(", ");
+        notice.querySelector("ul").append(item);
+        if (++count === 6) break;
+      }
+      if (count === 6) break;
+    }
+    if (summary.missing_cells > count) notice.append(tr("See the JSON for all missing combinations.","全部缺失组合见诊断 JSON。"));
+    chart.append(notice);
+  }
+  if (!fullCount) return;
+  const signed = v => (v > 0 ? "+" : "") + number(v);
+  const scale = peak ? `<span>${signed(-peak)}</span><span>0</span><span>${signed(peak)}</span>` : '<span style="margin:auto">0</span>';
+  const table = document.createElement("div");
+  table.innerHTML = `<div class="effect" id="limits"><span>${tr("Term","对比项")}</span><small>${scale}</small><b>${tr("Effect","效应")}</b></div>
+    <div class="effects" tabindex="0">${rows.map(({label,value}) => {
+      const width = peak ? 50 * Math.abs(value / peak) : 0;
+      const bar = value === 0 ? '<i class="zero"></i>' :
+        `<i class="${value < 0 ? "negative" : ""}" style="width:${width}%;left:${value < 0 ? 50-width : 50}%"></i>`;
+      return `<div class="effect"><span>${esc(label)}</span><div class="track" aria-hidden="true">${bar}</div><b>${signed(value)}</b></div>`;
+    }).join("")}</div>`;
+  if (!rows.length) table.append(tr("All effects in this view are zero.","本视图中的效应均为零。"));
+  chart.append(table);
+  const note = document.createElement("p");
+  note.className = "hint";
+  note.textContent = tr("Shown ","显示 ") + rows.length + " / " + fullCount + tr(". Scale depends on order. These contrasts do not test significance.","。对比值的尺度随阶数变化。此处不进行显著性检验。");
+  chart.append(note);
+}
+for (const id of presets) {
+  byId(id).addEventListener("click", () => {
+    seed = null;
+    hideZeros = false;
+    rankBySize = true;
+  },true);
+}
+
+applyInput(fixtures.three_way, "three_way");
+</script>
+</body>
+</html>
